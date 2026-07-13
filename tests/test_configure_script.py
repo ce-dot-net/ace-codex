@@ -40,7 +40,7 @@ def test_configure_script_writes_binding_and_enables_hooks_feature_flag(tmp_path
     assert "plugin_hooks = true" in written_config
     assert 'model = "gpt-5"' in written_config
     assert '"foo" = "bar"' in written_config
-    assert "Enabled Codex hook features" in result.stdout
+    assert "Updated Codex hook features" in result.stdout
     assert "runtime state falls back to CODEX_HOME" in result.stdout
 
 
@@ -72,7 +72,7 @@ def test_configure_script_uses_home_codex_fallback_when_codex_home_unset(tmp_pat
     written_config = (codex_home / "config.toml").read_text()
     assert "experimental = false" in written_config
     assert "plugin_hooks = true" in written_config
-    assert "Enabled Codex hook features" in result.stdout
+    assert "Updated Codex hook features" in result.stdout
     assert "runtime state falls back to CODEX_HOME" in result.stdout
 
 

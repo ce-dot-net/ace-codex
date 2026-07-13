@@ -84,6 +84,43 @@ def test_ensure_codex_hooks_enabled_uses_home_codex_fallback_when_codex_home_uns
     assert "plugin_hooks = true" in written
 
 
+def test_codex_hooks_status_detects_deprecated_key_alongside_canonical_flags(tmp_path: Path, monkeypatch):
+    codex_home = tmp_path / "codex-home"
+    codex_home.mkdir()
+    (codex_home / "config.toml").write_text("[features]\ncodex_hooks = true\nplugin_hooks = true\n")
+    monkeypatch.setenv("CODEX_HOME", str(codex_home))
+
+    status = codex_hooks_status()
+
+    assert status["enabled"] is True
+    assert status["status"] == "deprecated_key_present"
+    assert status["deprecated_key_present"] is True
+
+
+def test_ensure_codex_hooks_enabled_migrates_deprecated_codex_hooks_key(tmp_path: Path, monkeypatch):
+    codex_home = tmp_path / "codex-home"
+    codex_home.mkdir()
+    config_path = codex_home / "config.toml"
+    config_path.write_text('model = "gpt-5.4"\n[features]\ncodex_hooks = true\nplugin_hooks = true\n')
+    monkeypatch.setenv("CODEX_HOME", str(codex_home))
+
+    from config import ensure_codex_hooks_enabled  # noqa: E402
+
+    result = ensure_codex_hooks_enabled()
+    written = config_path.read_text()
+
+    assert result["enabled"] is True
+    assert result["migrated_deprecated_key"] is True
+    assert "codex_hooks" not in written
+    assert "hooks = true" in written
+    assert "plugin_hooks = true" in written
+    assert 'model = "gpt-5.4"' in written
+
+    # Re-running is a no-op now that the deprecated key is gone.
+    again = ensure_codex_hooks_enabled()
+    assert again["changed"] is False
+
+
 def test_ensure_codex_hooks_enabled_only_updates_features_section(tmp_path: Path, monkeypatch):
     codex_home = tmp_path / "codex-home"
     codex_home.mkdir()

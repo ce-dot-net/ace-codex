@@ -55,6 +55,7 @@ print(f"codex_hooks_enabled: {hooks.get('enabled', False)}")
 print(f"codex_hooks_status: {hooks.get('status', '-')}")
 print(f"codex_user_hooks_flag: {hooks.get('user_hooks_enabled', False)}")
 print(f"codex_plugin_hooks_flag: {hooks.get('plugin_hooks_enabled', False)}")
+print(f"codex_deprecated_key_present: {hooks.get('deprecated_key_present', False)}")
 print(f"codex_hooks_config_path: {hooks.get('config_path', '-')}")
 print(f"codex_hooks_message: {hooks.get('message', '-')}")
 
@@ -78,6 +79,8 @@ if not hooks.get("user_hooks_enabled", False):
     print("verdict: user-level hooks disabled. Remove [features].hooks = false / codex_hooks = false and restart Codex.")
 elif not hooks.get("plugin_hooks_enabled", False):
     print("verdict: SET [features].plugin_hooks = true in ~/.codex/config.toml and restart Codex. Plugin-bundled hooks are gated behind this flag (codex_hooks alone does NOT enable them).")
+elif hooks.get("deprecated_key_present", False):
+    print("verdict: deprecated [features].codex_hooks key still set. Run $ace-configure to migrate it to [features].hooks and clear Codex's startup deprecation warning.")
 elif not enablement.get("any_match"):
     print("verdict: plugin not registered in ~/.codex/config.toml. Run `codex plugin marketplace add` and install ace-codex.")
 elif not enablement.get("any_enabled"):

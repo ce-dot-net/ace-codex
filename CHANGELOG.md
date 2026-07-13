@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.23
+
+- **Root cause fix for the Codex startup deprecation warning:** `ensure_codex_hooks_enabled()` only ever wrote the canonical `hooks` / `plugin_hooks` feature flags — it never cleaned up the deprecated `[features].codex_hooks` key that plugin versions before 0.1.13 used to write. Any user who ran `$ace-configure` pre-0.1.13 has been carrying a stale `codex_hooks = true` line ever since, triggering Codex CLI's own startup warning (`⚠ [features].codex_hooks is deprecated. Use [features].hooks instead.`, tracked upstream as openai/codex#22148) on every session start
+- `codex_hooks_status()` now detects and reports `deprecated_key_present` (and a new `deprecated_key_present` status) when `codex_hooks` is still literally set in `[features]`, even if hooks are otherwise fully enabled
+- `ensure_codex_hooks_enabled()` no longer short-circuits just because hooks are already enabled — it now also migrates: writes `hooks` explicitly if not already written, then removes the `codex_hooks` line entirely via a new `_remove_features_flag()` helper. Verified against a live `~/.codex/config.toml` that actually had this exact stale key — running the migration cleared it correctly
+- `$ace-doctor` surfaces the new `codex_deprecated_key_present` field and adds a verdict branch telling users to run `$ace-configure` to migrate
+- Added coverage in `tests/test_config.py` for status detection, migration, and idempotent re-run; updated the stale "Enabled Codex hook features" message assertions in `tests/test_configure_script.py` to match the new migration-aware wording
+
 ## 0.1.22
 
 - Rewrote the user-facing repo `README.md`. The previous version mixed dev-internal hygiene (release policy, validation, file inventory) with install instructions. New README leads with what ACE does for the user, names the **ACE account prerequisite at <https://ace-ai.app>**, gives the marketplace install command in its published form (`codex plugin marketplace add ce-dot-net/ace-codex`), enumerates the most useful skills, and ends with a 30-second troubleshooting cheat-sheet

@@ -85,6 +85,7 @@ def codex_hooks_status() -> dict:
         user_set_hooks = features.get("codex_hooks")
     user_hooks_enabled = True if user_set_hooks is None else bool(user_set_hooks)
     plugin_hooks_enabled = bool(features.get("plugin_hooks"))
+    deprecated_key_present = "codex_hooks" in features
 
     enabled = user_hooks_enabled and plugin_hooks_enabled
     if not user_hooks_enabled:
@@ -99,6 +100,13 @@ def codex_hooks_status() -> dict:
             f"Plugin-bundled hooks are gated. Set [features].plugin_hooks = true in {config_path} "
             f"and restart Codex so the ACE plugin's hooks/hooks.json is honored."
         )
+    elif deprecated_key_present:
+        status = "deprecated_key_present"
+        message = (
+            f"Codex hook features are enabled, but the deprecated `[features].codex_hooks` key is "
+            f"still set in {config_path}. Codex warns about this on every start. Run $ace-configure "
+            f"to migrate it to `[features].hooks` automatically."
+        )
     else:
         status = "enabled"
         message = f"Codex hook features (hooks + plugin_hooks) are enabled in {config_path}."
@@ -111,6 +119,7 @@ def codex_hooks_status() -> dict:
         "hooks_file_present": hooks_file_path.exists(),
         "user_hooks_enabled": user_hooks_enabled,
         "plugin_hooks_enabled": plugin_hooks_enabled,
+        "deprecated_key_present": deprecated_key_present,
     }
 
 
@@ -134,6 +143,26 @@ def _replace_or_insert_features_flag(existing: str, key: str, value: str = "true
             return "".join(lines)
 
     lines.insert(features_index + 1, f"{key} = {value}\n")
+    return "".join(lines)
+
+
+def _remove_features_flag(existing: str, key: str) -> str:
+    lines = existing.splitlines(keepends=True)
+    features_index = next((i for i, line in enumerate(lines) if re.match(r"^\[features\]\s*$", line)), None)
+    if features_index is None:
+        return existing
+
+    section_end = len(lines)
+    for index in range(features_index + 1, len(lines)):
+        if re.match(r"^\[[^\n]+\]\s*$", lines[index]):
+            section_end = index
+            break
+
+    key_pattern = re.compile(rf"^\s*{re.escape(key)}\s*=")
+    for index in range(features_index + 1, section_end):
+        if key_pattern.match(lines[index]):
+            del lines[index]
+            break
     return "".join(lines)
 
 
@@ -238,7 +267,7 @@ def ensure_codex_hooks_enabled() -> dict:
     config_path = codex_config_path()
     config_path.parent.mkdir(parents=True, exist_ok=True)
     before = codex_hooks_status()
-    if before.get("enabled"):
+    if before.get("enabled") and not before.get("deprecated_key_present"):
         before["changed"] = False
         return before
 
@@ -254,15 +283,33 @@ def ensure_codex_hooks_enabled() -> dict:
         updated = _replace_or_insert_features_flag(updated, "plugin_hooks", "true")
         written_keys.append("plugin_hooks")
 
+    migrated_deprecated_key = False
+    if before.get("deprecated_key_present"):
+        # `codex_hooks` was only ever a read fallback for the canonical `hooks` key. Codex
+        # warns on every start while the deprecated key is present, so write `hooks`
+        # explicitly (if not already done above) and drop `codex_hooks` for good.
+        if "hooks" not in written_keys:
+            updated = _replace_or_insert_features_flag(
+                updated, "hooks", "true" if before.get("user_hooks_enabled") else "false"
+            )
+        updated = _remove_features_flag(updated, "codex_hooks")
+        migrated_deprecated_key = True
+
     if updated != existing:
         config_path.write_text(updated)
 
     status = codex_hooks_status()
-    status["changed"] = bool(written_keys)
+    status["changed"] = bool(written_keys) or migrated_deprecated_key
     status["written_keys"] = written_keys
-    if written_keys:
+    status["migrated_deprecated_key"] = migrated_deprecated_key
+    if written_keys or migrated_deprecated_key:
+        parts = []
+        if written_keys:
+            parts.append(f"enabled ({', '.join(written_keys)})")
+        if migrated_deprecated_key:
+            parts.append("removed deprecated `codex_hooks` key")
         status["message"] = (
-            f"Enabled Codex hook features ({', '.join(written_keys)}) in {config_path}. "
-            "Restart Codex so the new feature flags take effect."
+            f"Updated Codex hook features in {config_path}: {'; '.join(parts)}. "
+            "Restart Codex so the change takes effect."
         )
     return status
