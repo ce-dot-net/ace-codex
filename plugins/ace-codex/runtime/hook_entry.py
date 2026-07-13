@@ -127,20 +127,18 @@ def handle_user_prompt_submit(event: dict) -> dict:
     if not classify_prompt_for_search(prompt):
         return {}
 
+    # ACE retrieval is an additive enhancement, not a gate: missing setup must
+    # never block the user's actual prompt from reaching the model (Codex's
+    # UserPromptSubmit `decision: block` halts the turn entirely). Skip
+    # retrieval silently and let the prompt through untouched.
     if not workspace_is_configured(repo_root):
-        _log_hook_event(repo_root, event, {"handler": "user_prompt_submit", "stage": "blocked_unconfigured"})
-        return {
-            "decision": "block",
-            "reason": "ACE workspace not configured. Run ACE configure for this repo before using retrieval-enforced workflows.",
-        }
+        _log_hook_event(repo_root, event, {"handler": "user_prompt_submit", "stage": "skipped_unconfigured"})
+        return {}
 
     auth = whoami()
     if not auth.data or not auth.data.get("authenticated", False):
-        _log_hook_event(repo_root, event, {"handler": "user_prompt_submit", "stage": "blocked_unauthenticated"})
-        return {
-            "decision": "block",
-            "reason": "ACE is not authenticated. Run ACE login before using retrieval-enforced workflows.",
-        }
+        _log_hook_event(repo_root, event, {"handler": "user_prompt_submit", "stage": "skipped_unauthenticated"})
+        return {}
 
     session_id = _session_id(event)
     search_result = search(prompt, binding=binding, session_id=session_id)
@@ -195,6 +193,9 @@ def handle_user_prompt_submit(event: dict) -> dict:
 
 def handle_post_tool_use(event: dict) -> dict:
     repo_root = _repo_root(event)
+    if not workspace_is_configured(repo_root):
+        _log_hook_event(repo_root, event, {"handler": "post_tool_use", "stage": "skipped_unconfigured"})
+        return {}
     state_dir = _session_state_dir(repo_root, event)
     workspace_dir = workspace_state_dir(repo_root)
     binding = load_workspace_binding(repo_root)
@@ -276,6 +277,8 @@ def handle_post_tool_use(event: dict) -> dict:
 
 def handle_pre_tool_use(event: dict) -> dict:
     repo_root = _repo_root(event)
+    if not workspace_is_configured(repo_root):
+        return {}
     state_dir = _session_state_dir(repo_root, event)
     retrieval_state = load_json(state_dir / "retrieval_state.json", {})
     if retrieval_state.get("needs_search"):
@@ -290,6 +293,9 @@ def handle_pre_tool_use(event: dict) -> dict:
 
 def handle_stop(event: dict) -> dict:
     repo_root = _repo_root(event)
+    if not workspace_is_configured(repo_root):
+        _log_hook_event(repo_root, event, {"handler": "stop", "stage": "skipped_unconfigured"})
+        return {}
     state_dir = _session_state_dir(repo_root, event)
     binding = load_workspace_binding(repo_root)
     _log_hook_event(repo_root, event, {"handler": "stop", "stage": "start"})
@@ -432,6 +438,8 @@ def handle_permission_request(event: dict) -> dict:
 
 def handle_session_start(event: dict) -> dict:
     repo_root = _repo_root(event)
+    if not workspace_is_configured(repo_root):
+        return {}
     state_dir = _session_state_dir(repo_root, event)
     binding = load_workspace_binding(repo_root)
     review_request = load_json(state_dir / "review_request.json", {})

@@ -1,6 +1,6 @@
 {
   "name": "ace-codex",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "description": "ACE for Codex: native marketplace plugin with setup, retrieval, learning, review, and status workflows backed by ace-cli.",
   "author": {
     "name": "CE Dot Net",

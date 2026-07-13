@@ -44,11 +44,13 @@ The ACE methodology distinguishes Generator, Reflector, and Curator. In this Cod
 | Codex hook | Handler in `hook_entry.py` | Effect |
 |---|---|---|
 | `SessionStart` | `handle_session_start` | Restore prior retrieval state on resume; inject `review_request` if a previous turn left one |
-| `UserPromptSubmit` | `handle_user_prompt_submit` | Run `ace-cli search`; persist `retrieval_state.json`; inject `<ace-patterns>` context; refuse retrieval-required prompts when ACE is unconfigured or unauthenticated |
+| `UserPromptSubmit` | `handle_user_prompt_submit` | Run `ace-cli search`; persist `retrieval_state.json`; inject `<ace-patterns>` context |
 | `PreToolUse` (Bash, apply_patch) | `handle_pre_tool_use` | Block state-changing tools when retrieval is pending; otherwise allow |
 | `PostToolUse` (Bash, apply_patch, etc.) | `handle_post_tool_use` | Append to `tool_uses.json`; extract file path from `tool_input.command`; detect domain shift; trigger scoped re-search when needed |
 | `PermissionRequest` | `handle_permission_request` | Auto-allow safe `ace-cli` calls (search, learn, status, whoami, cache recall) |
 | `Stop` | `handle_stop` | Build trace from `tool_uses.json` + `retrieval_state.json`; call `ace-cli learn --transcript`; write `review_request.json` for the next session start |
+
+Every handler above is a no-op (`{}`, no state written, no `ace-cli` call) in any repo without a `.codex/ace.json` binding — `$ace-configure` creates it. ACE is purely additive: an unconfigured or unauthenticated repo must behave exactly as if the plugin were not installed, since Codex's `UserPromptSubmit`/`PreToolUse` hooks treat `decision: block` as halting the turn/tool entirely, not as an advisory.
 
 ## State directories
 

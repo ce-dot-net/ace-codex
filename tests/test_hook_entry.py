@@ -37,9 +37,16 @@ def test_hooks_json_uses_fallback_runtime_command():
     assert "plugins/cache" in command
 
 
-def test_user_prompt_submit_blocks_when_workspace_unconfigured(tmp_path: Path):
+def test_user_prompt_submit_skips_silently_when_workspace_unconfigured(tmp_path: Path):
     result = handle_user_prompt_submit(_event(tmp_path, prompt="implement jwt auth"))
-    assert result["decision"] == "block"
+    assert result == {}
+
+
+def test_user_prompt_submit_skips_silently_when_unauthenticated(tmp_path: Path):
+    write_json(tmp_path / ".codex" / "ace.json", {"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"})
+    hook_entry.whoami = lambda: type("R", (), {"data": {"authenticated": False}})()
+    result = handle_user_prompt_submit(_event(tmp_path, prompt="implement jwt auth"))
+    assert result == {}
 
 
 def test_user_prompt_submit_sets_retrieval_state_when_configured(tmp_path: Path):
@@ -98,12 +105,20 @@ def test_user_prompt_submit_falls_back_to_codex_home_when_repo_codex_is_read_onl
 
 
 def test_pre_tool_use_blocks_when_retrieval_pending(tmp_path: Path):
+    write_json(tmp_path / ".codex" / "ace.json", {"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"})
     write_json(tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "retrieval_state.json", {"needs_search": True})
     result = handle_pre_tool_use(_event(tmp_path))
     assert result["decision"] == "block"
 
 
+def test_pre_tool_use_skips_silently_when_workspace_unconfigured(tmp_path: Path):
+    write_json(tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "retrieval_state.json", {"needs_search": True})
+    result = handle_pre_tool_use(_event(tmp_path))
+    assert result == {}
+
+
 def test_pre_tool_use_uses_workspace_root_when_cwd_missing(tmp_path: Path, monkeypatch):
+    write_json(tmp_path / ".codex" / "ace.json", {"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"})
     write_json(tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "retrieval_state.json", {"needs_search": True})
     runner_dir = tmp_path / "runner"
     runner_dir.mkdir()
@@ -115,6 +130,7 @@ def test_pre_tool_use_uses_workspace_root_when_cwd_missing(tmp_path: Path, monke
 
 
 def test_pre_tool_use_uses_nested_workspace_root(tmp_path: Path, monkeypatch):
+    write_json(tmp_path / ".codex" / "ace.json", {"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"})
     write_json(tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "retrieval_state.json", {"needs_search": True})
     runner_dir = tmp_path / "runner-nested"
     runner_dir.mkdir()
@@ -168,10 +184,17 @@ def test_post_tool_use_refreshes_retrieval_for_same_domain_scope_change(tmp_path
 
 
 def test_stop_writes_review_result_when_marker_present(tmp_path: Path):
+    write_json(tmp_path / ".codex" / "ace.json", {"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"})
     result = handle_stop(_event(tmp_path, last_assistant_message="ACE_REVIEW: 75% | 4m saved | useful patterns"))
     assert result == {}
     saved = json.loads((tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "review_result.json").read_text())
     assert saved["helpful_pct"] == 75
+
+
+def test_stop_skips_silently_when_workspace_unconfigured(tmp_path: Path):
+    result = handle_stop(_event(tmp_path, last_assistant_message="ACE_REVIEW: 75% | 4m saved | useful patterns"))
+    assert result == {}
+    assert not (tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess_1" / "review_result.json").exists()
 
 
 def test_stop_calls_real_learning_and_blocks_for_review_when_patterns_used(tmp_path: Path):
