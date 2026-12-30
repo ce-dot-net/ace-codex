@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import re
 import hashlib
+import errno
 import os
+import stat
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime
@@ -154,10 +156,30 @@ def codex_home() -> Path:
     return Path.home() / ".codex"
 
 
+# Returned when no safe per-user folder can be had: nothing is persisted (writes are skipped).
+NO_STATE = Path("/nonexistent/ace-codex-no-state")
+
+
+def _private_dir(path: Path) -> bool:
+    """Create `path` at 0700 if missing; accept it only if it is ours, private and not a symlink."""
+    try:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        info = path.lstat()
+    except OSError:
+        return False
+    return (
+        stat.S_ISDIR(info.st_mode)
+        and info.st_uid == os.getuid()
+        and not info.st_mode & 0o077
+    )
+
+
 def runtime_state_dir(repo_root: Path) -> Path:
     """Per-user, per-project state folder, never inside the project.
 
     `${CODEX_HOME:-~/.codex}/ace-codex/<project-name>-<sha1 of resolved path [:12]>`.
+    If that cannot be created, `<tmp>/ace-codex-<uid>/<same name>` (private, owner-only).
+    If neither is safe, NO_STATE: the hooks keep working but persist nothing.
     State once kept in `<repo>/.codex/.ace-codex/` is left where it is (not read, not deleted).
     """
     resolved = repo_root.resolve()
@@ -166,21 +188,31 @@ def runtime_state_dir(repo_root: Path) -> Path:
     folder = codex_home() / "ace-codex" / f"{name}-{key}"
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        folder.chmod(0o700)
         return folder
-    except Exception:
-        temp_root = Path(tempfile.gettempdir()) / "ace-codex" / f"{name}-{key}"
-        temp_root.mkdir(parents=True, exist_ok=True)
-        return temp_root
+    except OSError:
+        pass
+    base = Path(tempfile.gettempdir()) / f"ace-codex-{os.getuid()}"
+    folder = base / f"{name}-{key}"
+    if _private_dir(base) and _private_dir(folder):
+        return folder
+    return NO_STATE
 
 
 def state_notice_once(repo_root: Path) -> str | None:
     """One-line notice on the first run; the marker lives in the per-user folder."""
     folder = runtime_state_dir(repo_root)
+    if folder == NO_STATE:
+        return None
     marker = folder / ".notice-shown"
     if marker.exists():
         return None
     try:
-        marker.write_text("1\n")
+        handle = _open_private(marker, os.O_TRUNC)
+        if handle is None:
+            return None
+        with handle:
+            handle.write("1\n")
     except Exception:
         return None
     shown = str(folder)
@@ -233,14 +265,36 @@ def load_json(path: Path, default: Any) -> Any:
         return default
 
 
+def _open_private(path: Path, flags: int):
+    """Open for writing at 0600 without following a final symlink (None if it is one)."""
+    try:
+        fd = os.open(path, flags | os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            return None
+        raise
+    return os.fdopen(fd, "w", encoding="utf-8")
+
+
 def write_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2) + "\n")
+    if NO_STATE in path.parents:
+        return
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    handle = _open_private(path, os.O_TRUNC)
+    if handle is None:
+        return
+    with handle:
+        handle.write(json.dumps(payload, indent=2) + "\n")
 
 
 def append_jsonl(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
+    if NO_STATE in path.parents:
+        return
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    handle = _open_private(path, os.O_APPEND)
+    if handle is None:
+        return
+    with handle:
         handle.write(json.dumps(payload, ensure_ascii=True))
         handle.write("\n")
 

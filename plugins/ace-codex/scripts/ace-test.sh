@@ -5,7 +5,8 @@ REPO_ROOT="${1:-$(pwd)}"
 BINDING_FILE="$REPO_ROOT/.codex/ace.json"
 CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
 CODEX_CONFIG="$CODEX_HOME_DIR/config.toml"
-STATE_DIR="$(PYTHONPATH="$(cd "$(dirname "$0")/../runtime" && pwd)" python3 -c 'import sys; from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[1])))' "$REPO_ROOT")"
+RUNTIME_DIR="$(cd "$(dirname "$0")/../runtime" && pwd)"
+STATE_DIR="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[2])))' "$RUNTIME_DIR" "$REPO_ROOT")"
 SESSIONS_DIR="$STATE_DIR/sessions"
 
 fail() { echo "FAIL: $1"; exit 1; }
@@ -20,7 +21,7 @@ pass "python3 on PATH ($(python3 --version 2>&1))"
 if [ ! -f "$BINDING_FILE" ]; then
     fail "$BINDING_FILE missing (run \$ace-configure)"
 fi
-python3 - "$BINDING_FILE" <<'PY' || fail ".codex/ace.json missing org_id or project_id"
+python3 -I - "$BINDING_FILE" <<'PY' || fail ".codex/ace.json missing org_id or project_id"
 import json, sys
 data = json.load(open(sys.argv[1]))
 assert data.get("org_id"), "missing org_id"

@@ -6,7 +6,8 @@ MODE="${2:-dry-run}"  # dry-run | delete-sessions | delete-all
 LOCAL_STATE="$REPO_ROOT/.codex/.ace-codex"  # old location (before state moved out of the repo)
 
 # Per-user state folder for this project (outside the repo).
-STATE_DIR="$(PYTHONPATH="$(cd "$(dirname "$0")/../runtime" && pwd)" python3 -c 'import sys; from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[1])))' "$REPO_ROOT")"
+RUNTIME_DIR="$(cd "$(dirname "$0")/../runtime" && pwd)"
+STATE_DIR="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[2])))' "$RUNTIME_DIR" "$REPO_ROOT")"
 HOME_STATE="$STATE_DIR"
 
 scope() {

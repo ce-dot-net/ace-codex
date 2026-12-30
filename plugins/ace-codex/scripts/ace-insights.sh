@@ -4,9 +4,10 @@ set -euo pipefail
 REPO_ROOT="${1:-$(pwd)}"
 FORMAT="${2:-md}"  # md | html | json
 
-STATE_DIR="$(PYTHONPATH="$(cd "$(dirname "$0")/../runtime" && pwd)" python3 -c 'import sys; from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[1])))' "$REPO_ROOT")"
+RUNTIME_DIR="$(cd "$(dirname "$0")/../runtime" && pwd)"
+STATE_DIR="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[2])))' "$RUNTIME_DIR" "$REPO_ROOT")"
 
-python3 - "$REPO_ROOT" "$STATE_DIR" "$FORMAT" <<'PY'
+python3 -I - "$REPO_ROOT" "$STATE_DIR" "$FORMAT" <<'PY'
 from __future__ import annotations
 import json, sys
 from datetime import datetime
