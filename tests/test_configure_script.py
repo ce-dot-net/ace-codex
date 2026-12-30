@@ -41,7 +41,7 @@ def test_configure_script_writes_binding_and_enables_hooks_feature_flag(tmp_path
     assert 'model = "gpt-5"' in written_config
     assert '"foo" = "bar"' in written_config
     assert "Updated Codex hook features" in result.stdout
-    assert "runtime state falls back to CODEX_HOME" in result.stdout
+    assert "runtime state is kept in CODEX_HOME" in result.stdout
 
 
 def test_configure_script_uses_home_codex_fallback_when_codex_home_unset(tmp_path: Path):
@@ -73,7 +73,7 @@ def test_configure_script_uses_home_codex_fallback_when_codex_home_unset(tmp_pat
     assert "experimental = false" in written_config
     assert "plugin_hooks = true" in written_config
     assert "Updated Codex hook features" in result.stdout
-    assert "runtime state falls back to CODEX_HOME" in result.stdout
+    assert "runtime state is kept in CODEX_HOME" in result.stdout
 
 
 def test_configure_script_only_updates_features_section(tmp_path: Path):

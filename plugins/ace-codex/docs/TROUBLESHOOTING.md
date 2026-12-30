@@ -32,7 +32,7 @@ Fix:
 
 ## `verdict: hooks never fired …`
 
-All flags and registrations look correct, but no `hook_events.jsonl` exists yet under `.codex/.ace-codex/sessions/`. Most common causes:
+All flags and registrations look correct, but no `hook_events.jsonl` exists yet under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/`. Most common causes:
 
 - The current Codex session was started **before** `plugin_hooks` was enabled. Quit and relaunch Codex.
 - The project is not trusted. Codex prompts on first session; check `[projects."<repo path>"].trust_level = "trusted"` in `~/.codex/config.toml`.

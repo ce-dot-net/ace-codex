@@ -36,7 +36,7 @@ Use a direct skill when you already know the job. Codex auto-activates skills by
 | `$ace-import-patterns` | Restore a playbook from JSON |
 | `$ace-delta` | Manually add / update / remove specific patterns |
 | `$ace-tune` | Adjust ACE server-side tuning (retrieval threshold, etc.) |
-| `$ace-cleanup` | Manage local session/relevance state under `.codex/.ace-codex/` |
+| `$ace-cleanup` | Manage local session/relevance state under `CODEX_HOME/ace-codex/<project-key>/` |
 | `$ace-insights` | Per-turn relevance report (markdown / html / json) from `relevance.jsonl` |
 
 ACE Codex does not expose Claude-style slash commands. It uses Codex mentions, skills, hooks, and `.codex/ace.json`.
@@ -61,8 +61,8 @@ This port keeps ACE auth global and project binding local:
 
 - global auth and user identity: `~/.config/ace/config.json`
 - repo-local project binding: `.codex/ace.json`
-- session-scoped ACE runtime state: `.codex/.ace-codex/sessions/<session_id>/` when writable, otherwise `CODEX_HOME/ace-codex/<workspace-key>/sessions/<session_id>/`
-- workspace-scoped domain tracking: `.codex/.ace-codex/workspace/` when writable, otherwise `CODEX_HOME/ace-codex/<workspace-key>/workspace/`
+- session-scoped ACE runtime state: `CODEX_HOME/ace-codex/<project-key>/sessions/<session_id>/` (per user, outside the project, so logs never end up in your commits)
+- workspace-scoped domain tracking: `CODEX_HOME/ace-codex/<project-key>/workspace/`
 - client identifier is optional and can be passed by the launcher via `ACE_CLIENT_ID` if needed
 
 This keeps ACE auth global, uses the Codex-native project file for workspace binding, and leaves client identity to the launch environment.

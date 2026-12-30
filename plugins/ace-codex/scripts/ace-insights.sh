@@ -3,16 +3,10 @@ set -euo pipefail
 
 REPO_ROOT="${1:-$(pwd)}"
 FORMAT="${2:-md}"  # md | html | json
-CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
 
-WORKSPACE_KEY="$(python3 - "$REPO_ROOT" <<'PY'
-import hashlib, sys
-from pathlib import Path
-print(hashlib.sha1(str(Path(sys.argv[1]).resolve()).encode("utf-8")).hexdigest()[:12])
-PY
-)"
+STATE_DIR="$(PYTHONPATH="$(cd "$(dirname "$0")/../runtime" && pwd)" python3 -c 'import sys; from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[1])))' "$REPO_ROOT")"
 
-python3 - "$REPO_ROOT" "$CODEX_HOME_DIR/ace-codex/$WORKSPACE_KEY" "$FORMAT" <<'PY'
+python3 - "$REPO_ROOT" "$STATE_DIR" "$FORMAT" <<'PY'
 from __future__ import annotations
 import json, sys
 from datetime import datetime

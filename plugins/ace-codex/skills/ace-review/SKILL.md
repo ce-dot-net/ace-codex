@@ -7,13 +7,13 @@ Invoke directly with `$ace-review`, or ask `@ace-codex` to summarize the latest 
 
 This is the Codex-native replacement for the Claude ACE review loop surface.
 
-Read the latest session-scoped ACE state under `.codex/.ace-codex/sessions/<session_id>/`.
+Read the latest session-scoped ACE state under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/`.
 
 If the current session id is available, prefer that exact session directory. Otherwise inspect the most recently updated session directory and read, in order when present:
-1. `.codex/.ace-codex/sessions/<session_id>/review_result.json`
-2. `.codex/.ace-codex/sessions/<session_id>/review_request.json`
-3. `.codex/.ace-codex/sessions/<session_id>/retrieval_state.json`
-4. `.codex/.ace-codex/sessions/<session_id>/tool_uses.json`
+1. `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/review_result.json`
+2. `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/review_request.json`
+3. `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/retrieval_state.json`
+4. `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/tool_uses.json`
 
 Report:
 - whether a review is pending

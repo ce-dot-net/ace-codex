@@ -27,5 +27,5 @@ save_binding(repo_root, sys.argv[2], sys.argv[3], sys.argv[4])
 hooks = ensure_codex_hooks_enabled()
 print(f"Wrote {repo_root}/.codex/ace.json")
 print(hooks.get("message", "Codex hooks are enabled."))
-print("ACE runtime state falls back to CODEX_HOME automatically when repo-local .codex is not writable.")
+print("ACE runtime state is kept in CODEX_HOME (per user, outside the project).")
 PY

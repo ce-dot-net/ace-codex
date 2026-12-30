@@ -17,9 +17,9 @@ def test_install_doc_mentions_discovery_helpers():
     assert "$ace-doctor" in text
     # The full set of state paths belongs in INSTALL.md, not the user-facing README
     assert ".codex/ace.json" in text
-    assert ".codex/.ace-codex/sessions/<session_id>/" in text
-    assert "CODEX_HOME" in text and "ace-codex" in text and "<workspace-key>" in text
-    assert ".codex/.ace-codex/workspace/" in text
+    assert "ace-codex/<project-key>/sessions/<session_id>/" in text
+    assert "CODEX_HOME" in text and "ace-codex" in text and "<project-key>" in text
+    assert "ace-codex/<project-key>/workspace/" in text
     assert "ACE_CLIENT_ID" in text
     # Hooks feature gate
     assert "plugin_hooks = true" in text
@@ -57,8 +57,7 @@ def test_plugin_readme_documents_codex_native_invocation():
     assert "$ace-configure" in text
     assert "$ace-review" in text
     assert "slash commands" in text
-    assert ".codex/.ace-codex/sessions/<session_id>/" in text
-    assert "CODEX_HOME/ace-codex/<workspace-key>/sessions/<session_id>/" in text
+    assert "CODEX_HOME/ace-codex/<project-key>/sessions/<session_id>/" in text
 
 
 def test_status_skill_documents_wrapper_usage():

@@ -115,10 +115,10 @@ Expect a final line `verdict: ok`. If you see anything else, the verdict tells y
 | `~/.codex/config.toml` | Codex config — marketplace registration, plugin enable, `[features].plugin_hooks` |
 | `~/.codex/plugins/cache/ce-dot-net/ace-codex/<version>/` | Codex's local plugin cache; the running code |
 | `<repo>/.codex/ace.json` | Per-repo ACE binding |
-| `<repo>/.codex/.ace-codex/sessions/<session_id>/` | Per-session runtime state when the repo path is writable |
-| `${CODEX_HOME:-$HOME/.codex}/ace-codex/<workspace-key>/sessions/<session_id>/` | Fallback session state when `<repo>/.codex/` is read-only |
-| `<repo>/.codex/.ace-codex/workspace/` | Workspace-scoped state (domain tracking) |
-| `${CODEX_HOME:-$HOME/.codex}/ace-codex/<workspace-key>/workspace/` | Fallback workspace state |
+| `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/` | Per-session runtime state (outside the repo) |
+| `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/workspace/` | Workspace-scoped state (domain tracking) |
+
+`<project-key>` is `<project folder name>-<first 12 hex chars of the SHA-1 of the resolved project path>`, so two projects never share a folder. Older versions wrote to `<repo>/.codex/.ace-codex/`; those files are no longer read or touched and can be deleted by you.
 
 Per-session files include `hook_events.jsonl`, `retrieval_state.json`, `tool_uses.json`, `relevance.jsonl`, `learning_result.json`, and `review_request.json`. They are diagnostic; the ACE backend is the source of truth for the playbook itself.
 

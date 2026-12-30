@@ -21,6 +21,7 @@ from ace_codex import (
     session_state_dir,
     search_warning_message,
     should_skip_learning,
+    state_notice_once,
     workspace_state_dir,
     write_json,
 )
@@ -491,12 +492,22 @@ HANDLERS = {
 }
 
 
+def with_state_notice(repo_root: Path, result: dict) -> dict:
+    notice = state_notice_once(repo_root)
+    if notice and not result.get("systemMessage"):
+        result = {**result, "systemMessage": notice}
+    return result
+
+
 def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] not in HANDLERS:
         print("{}", end="")
         return 0
     event = _stdin_json()
     result = HANDLERS[sys.argv[1]](event)
+    repo_root = _repo_root(event)
+    if workspace_is_configured(repo_root):
+        result = with_state_notice(repo_root, result)
     print(json.dumps(result), end="")
     return 0
 

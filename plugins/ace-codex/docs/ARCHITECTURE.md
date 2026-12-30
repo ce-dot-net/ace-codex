@@ -16,7 +16,7 @@ ACE Codex is a Codex-native plugin that ports the Claude ACE plugin's retrieval-
         │                  │                  │ (server side) │
         │                  │                  └───────────────┘
         │                  ▼
-        │           .codex/.ace-codex/      (per-session state)
+        │     ~/.codex/ace-codex/<key>/     (per-session state)
         │                ├─ sessions/<sid>/
         │                │   ├─ hook_events.jsonl
         │                │   ├─ retrieval_state.json
@@ -54,7 +54,7 @@ Every handler above is a no-op (`{}`, no state written, no `ace-cli` call) in an
 
 ## State directories
 
-State lives under `.codex/.ace-codex/` when the repo is writable, otherwise under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<workspace-key>/` where `<workspace-key>` is the first 12 hex chars of the SHA-1 of the resolved repo path. The fallback keeps end-user installs working when the project's `.codex/` directory is read-only.
+State always lives under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/`, never inside the project, where `<project-key>` is `<folder name>-<first 12 hex chars of the SHA-1 of the resolved repo path>`. Old `<repo>/.codex/.ace-codex/` folders are left alone.
 
 Per-session files:
 - `hook_events.jsonl` — every hook fire is appended here for `$ace-doctor` audit

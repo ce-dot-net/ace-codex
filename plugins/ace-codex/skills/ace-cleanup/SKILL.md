@@ -6,8 +6,8 @@ description: Use when the user wants to clean up local ACE state under the repo 
 Invoke directly with `$ace-cleanup`, or ask `@ace-codex` to clean up local ACE state.
 
 Local ACE state lives in two places:
-- repo-local: `.codex/.ace-codex/`
-- CODEX_HOME fallback: `${CODEX_HOME:-$HOME/.codex}/ace-codex/<workspace-key>/`
+- current: `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/`
+- old (older versions only): `.codex/.ace-codex/` inside the project
 
 Cleanup workflow:
 1. Show the user a count of files under each path (`find <path> -type f | wc -l`) so they understand the scope.

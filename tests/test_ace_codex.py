@@ -88,12 +88,12 @@ def test_search_warning_message_mentions_prompt():
 
 def test_session_state_dir_uses_sanitized_session_key(tmp_path: Path):
     path = session_state_dir(tmp_path, "sess 1/root")
-    assert path == tmp_path / ".codex" / ".ace-codex" / "sessions" / "sess-1-root"
+    assert path == runtime_state_dir(tmp_path) / "sessions" / "sess-1-root"
     assert session_key("  ") == "codex-session"
 
 
 def test_workspace_state_dir_is_separate_from_sessions(tmp_path: Path):
-    assert workspace_state_dir(tmp_path) == tmp_path / ".codex" / ".ace-codex" / "workspace"
+    assert workspace_state_dir(tmp_path) == runtime_state_dir(tmp_path) / "workspace"
 
 
 def test_runtime_state_dir_falls_back_to_codex_home_when_repo_codex_is_read_only(tmp_path: Path, monkeypatch):

@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK_ENTRY = ROOT / "plugins" / "ace-codex" / "runtime" / "hook_entry.py"
+sys.path.insert(0, str(HOOK_ENTRY.parent))
+
+from ace_codex import runtime_state_dir  # noqa: E402
 
 
 def _run_hook(handler: str, payload: dict) -> dict:
@@ -39,7 +42,7 @@ def test_hook_entry_cli_blocks_pre_tool_use_when_retrieval_pending(tmp_path: Pat
     codex_dir = tmp_path / ".codex"
     codex_dir.mkdir(parents=True)
     (codex_dir / "ace.json").write_text(json.dumps({"org_id": "org_1", "project_id": "prj_1", "verbosity": "detailed"}))
-    state_dir = codex_dir / ".ace-codex" / "sessions" / "sess_cli"
+    state_dir = runtime_state_dir(tmp_path) / "sessions" / "sess_cli"
     state_dir.mkdir(parents=True)
     (state_dir / "retrieval_state.json").write_text(json.dumps({"needs_search": True}))
     payload = {

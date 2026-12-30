@@ -12,7 +12,7 @@ Diagnosis order:
 4. Read `[features].plugin_hooks` from `~/.codex/config.toml` — this controls plugin-bundled hooks (default OFF, "Under Development"). Without this flag, the ACE plugin's `hooks/hooks.json` is silently ignored.
 5. Read `[plugins."ace-codex@<marketplace>"]` enablement from `~/.codex/config.toml`.
 6. Compare repo manifest version (`plugins/ace-codex/.codex-plugin/plugin.json`) against installed cache versions under `~/.codex/plugins/cache/*/ace-codex/*`.
-7. Check hook fire log under `.codex/.ace-codex/sessions/*/hook_events.jsonl` (or the CODEX_HOME fallback).
+7. Check hook fire log under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/*/hook_events.jsonl`.
 8. Check `ace-cli whoami --json`.
 9. Check `.codex/ace.json` repo binding.
 10. Check `ACE_CLIENT_ID` effective value.

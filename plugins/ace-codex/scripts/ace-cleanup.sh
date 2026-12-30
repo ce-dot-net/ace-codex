@@ -3,17 +3,11 @@ set -euo pipefail
 
 REPO_ROOT="${1:-$(pwd)}"
 MODE="${2:-dry-run}"  # dry-run | delete-sessions | delete-all
-CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
-LOCAL_STATE="$REPO_ROOT/.codex/.ace-codex"
+LOCAL_STATE="$REPO_ROOT/.codex/.ace-codex"  # old location (before state moved out of the repo)
 
-# Resolve CODEX_HOME fallback workspace dir for this repo (sha1 of resolved path).
-WORKSPACE_KEY="$(python3 - "$REPO_ROOT" <<'PY'
-import hashlib, sys
-from pathlib import Path
-print(hashlib.sha1(str(Path(sys.argv[1]).resolve()).encode("utf-8")).hexdigest()[:12])
-PY
-)"
-HOME_STATE="$CODEX_HOME_DIR/ace-codex/$WORKSPACE_KEY"
+# Per-user state folder for this project (outside the repo).
+STATE_DIR="$(PYTHONPATH="$(cd "$(dirname "$0")/../runtime" && pwd)" python3 -c 'import sys; from pathlib import Path; from ace_codex import runtime_state_dir; print(runtime_state_dir(Path(sys.argv[1])))' "$REPO_ROOT")"
+HOME_STATE="$STATE_DIR"
 
 scope() {
     local path="$1"

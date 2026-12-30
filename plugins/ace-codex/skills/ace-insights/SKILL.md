@@ -5,10 +5,10 @@ description: Use when the user wants a per-task helpfulness report showing which
 
 Invoke directly with `$ace-insights`, or ask `@ace-codex` for a relevance report.
 
-The PostToolUse and Stop hooks append per-turn relevance entries to `.codex/.ace-codex/sessions/<session_id>/relevance.jsonl` (or the `CODEX_HOME` fallback).
+The PostToolUse and Stop hooks append per-turn relevance entries to `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<session_id>/relevance.jsonl`.
 
 Report workflow:
-1. Locate every `relevance.jsonl` under `.codex/.ace-codex/sessions/`.
+1. Locate every `relevance.jsonl` under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/`.
 2. For each turn, gather: prompt (truncated), pattern_count, avg_confidence, domains, tool_count.
 3. Render a Markdown table sorted by timestamp (newest first), with columns: turn timestamp, prompt, patterns injected, avg confidence, domains, tools executed.
 4. If the user wants HTML, write the same content into `./ace-insights-$(date +%Y%m%d).html` with minimal styling.

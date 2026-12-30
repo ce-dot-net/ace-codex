@@ -147,10 +147,6 @@ def parse_ace_review(message: str) -> ACEReview | None:
     )
 
 
-def repo_state_dir(repo_root: Path) -> Path:
-    return repo_root / ".codex" / ".ace-codex"
-
-
 def codex_home() -> Path:
     configured = os.environ.get("CODEX_HOME")
     if configured:
@@ -158,28 +154,43 @@ def codex_home() -> Path:
     return Path.home() / ".codex"
 
 
-def _repo_state_writable(repo_root: Path) -> bool:
-    codex_dir = repo_root / ".codex"
-    try:
-        if codex_dir.exists():
-            return os.access(codex_dir, os.W_OK | os.X_OK)
-        return os.access(repo_root, os.W_OK | os.X_OK)
-    except Exception:
-        return False
-
-
 def runtime_state_dir(repo_root: Path) -> Path:
-    if _repo_state_writable(repo_root):
-        return repo_state_dir(repo_root)
-    workspace_key = hashlib.sha1(str(repo_root.resolve()).encode("utf-8")).hexdigest()[:12]
-    codex_home_dir = codex_home() / "ace-codex" / workspace_key
+    """Per-user, per-project state folder, never inside the project.
+
+    `${CODEX_HOME:-~/.codex}/ace-codex/<project-name>-<sha1 of resolved path [:12]>`.
+    State once kept in `<repo>/.codex/.ace-codex/` is left where it is (not read, not deleted).
+    """
+    resolved = repo_root.resolve()
+    key = hashlib.sha1(str(resolved).encode("utf-8")).hexdigest()[:12]
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", resolved.name).strip("-.") or "project"
+    folder = codex_home() / "ace-codex" / f"{name}-{key}"
     try:
-        codex_home_dir.mkdir(parents=True, exist_ok=True)
-        return codex_home_dir
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder
     except Exception:
-        temp_root = Path(tempfile.gettempdir()) / "ace-codex" / workspace_key
+        temp_root = Path(tempfile.gettempdir()) / "ace-codex" / f"{name}-{key}"
         temp_root.mkdir(parents=True, exist_ok=True)
         return temp_root
+
+
+def state_notice_once(repo_root: Path) -> str | None:
+    """One-line notice on the first run; the marker lives in the per-user folder."""
+    folder = runtime_state_dir(repo_root)
+    marker = folder / ".notice-shown"
+    if marker.exists():
+        return None
+    try:
+        marker.write_text("1\n")
+    except Exception:
+        return None
+    shown = str(folder)
+    home = str(Path.home())
+    if shown.startswith(home + os.sep):
+        shown = "~" + shown[len(home):]
+    return (
+        f"ACE: logs and state are now kept outside the project, in {shown}. "
+        "Old files in the project's .codex/.ace-codex/ can be removed by you."
+    )
 
 
 def workspace_state_dir(repo_root: Path) -> Path:

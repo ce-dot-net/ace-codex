@@ -66,7 +66,7 @@ Full catalog: [`plugins/ace-codex/README.md`](plugins/ace-codex/README.md#how-to
 
 - **Global ACE auth** — `~/.config/ace/config.json` (managed by `ace-cli login`)
 - **Per-repo binding** — `<repo>/.codex/ace.json` (org_id, project_id, verbosity)
-- **Per-session runtime state** — `<repo>/.codex/.ace-codex/sessions/<session_id>/` (or `${CODEX_HOME}/ace-codex/<workspace-key>/sessions/<session_id>/` if the repo path is read-only)
+- **Per-session runtime state** — `${CODEX_HOME:-~/.codex}/ace-codex/<project-key>/sessions/<session_id>/` (per user, outside the project)
 - **Codex plugin cache** — `~/.codex/plugins/cache/ce-dot-net/ace-codex/<version>/` (managed by Codex)
 
 ## Updating

@@ -29,7 +29,7 @@ def test_bootstrap_skill_mentions_status_followup():
 
 def test_review_skill_mentions_session_state_layout():
     text = (ROOT / "plugins" / "ace-codex" / "skills" / "ace-review" / "SKILL.md").read_text()
-    assert ".codex/.ace-codex/sessions/<session_id>/" in text
+    assert "ace-codex/<project-key>/sessions/<session_id>/" in text
     assert "review_result.json" in text
     assert "tool_uses.json" in text
 

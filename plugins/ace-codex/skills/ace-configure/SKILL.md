@@ -15,7 +15,7 @@ Preferred flow:
 5. Keep global auth in `~/.config/ace/config.json`; do not copy tokens into the repo.
 6. Ensure `[features].plugin_hooks = true` is present in `~/.codex/config.toml`. Plugin-bundled hooks are gated behind this UnderDevelopment flag (default OFF). The deprecated `codex_hooks` alias only toggles the user-level hook loader; plugin-bundled hooks need `plugin_hooks` explicitly.
 7. Remind the user to **restart Codex** after the feature flag is written so the change takes effect.
-8. Tell the user that ACE runtime state uses repo-local `.codex/.ace-codex/` when writable and falls back to `CODEX_HOME/ace-codex/<workspace-key>/` automatically when the repo path is not writable.
+8. Tell the user that ACE runtime state is kept per user in `CODEX_HOME/ace-codex/<project-key>/`, outside the project.
 
 When asked what this command changes, say:
 - global identity stays in `~/.config/ace/config.json`

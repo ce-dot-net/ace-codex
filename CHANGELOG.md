@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Logs and state no longer live in the user's repository.** The hooks wrote session logs, tool traces and domain state to `<repo>/.codex/.ace-codex/` whenever that folder was writable, and a user repo does not ignore it, so it could end up in commits. State now always goes to the per-user folder `${CODEX_HOME:-~/.codex}/ace-codex/<project-folder-name>-<12 hex of SHA-1 of the resolved project path>/` (two projects never share one; `CODEX_HOME` overrides the base). Nothing in the project is deleted: old `.codex/.ace-codex/` folders are simply no longer read and can be removed by the user. `.codex/ace.json` (the project binding, configuration not a log) stays in the project.
+- The first hook run for a configured project prints a one-line notice (home shortened to `~`) saying where state goes now; a marker file in the per-user folder keeps it to once.
+- `ace-cleanup`, `ace-insights` and `ace-test` scripts use the new folder; README, PRIVACY, INSTALL, ARCHITECTURE, SECURITY and skill docs updated. Tests: new `tests/test_state_out_of_repo.py` and `tests/test_state_notice.py`; `tests/conftest.py` points `CODEX_HOME` outside each test's project; existing tests read the state via `runtime_state_dir()`, and doc-text assertions follow the new wording.
+
 ## 0.1.24
 
 - **Root cause fix for the plugin actively breaking unconfigured repos:** none of the hook handlers in `plugins/ace-codex/runtime/hook_entry.py` checked `workspace_is_configured(repo_root)`, so ACE ran (and could block) in any repo where `$ace-configure` was never run, even though the plugin is installed/enabled globally for the Codex CLI. Concretely, a user hit a hard block on every single prompt in an unconfigured repo

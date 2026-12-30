@@ -8,7 +8,7 @@ ACE Codex executes Python (`hook_entry.py`) and bash wrapper scripts during norm
 
 - ACE auth lives at `~/.config/ace/config.json` and is managed by `ace-cli login`. The plugin never reads or writes this file directly.
 - ACE org/project binding for the current repo lives at `<repo>/.codex/ace.json`. The binding is a non-secret pair of identifiers; clearing or sharing it is safe.
-- No tokens are written into `<repo>/.codex/.ace-codex/` state. Hook event logs, tool traces, and relevance entries are organization data (filenames, prompt prefixes, tool inputs) but contain no auth material.
+- No tokens are written into `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/` state. Hook event logs, tool traces, and relevance entries are organization data (filenames, prompt prefixes, tool inputs) but contain no auth material.
 
 ## Network
 
@@ -58,7 +58,7 @@ The temp file is written under the OS temp directory and removed in a `finally` 
 
 - `$ace-cleanup` removes local session state without touching the server playbook or the `.codex/ace.json` binding.
 - `$ace-clear` resets the server-side playbook (destructive; prompts for confirmation).
-- Removing the plugin via Codex plugin management leaves `.codex/ace.json` and `.codex/.ace-codex/` in place; delete them manually if a clean uninstall is required.
+- Removing the plugin via Codex plugin management leaves `.codex/ace.json` and `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/` in place; delete them manually if a clean uninstall is required.
 
 ## Known limitations
 

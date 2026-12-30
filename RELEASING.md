@@ -88,7 +88,7 @@ Then in a fresh Codex thread:
 1. `$ace-doctor` should report `plugin_version_drift: False` and `verdict: ok`.
 2. Send a small prompt that exercises retrieval + learn (e.g. "list the runtime python modules and explain each").
 3. Confirm `<ace-patterns>` appears in the TUI hook context line.
-4. Wait for `Stop hook (completed)` — `learning_result.json` should appear under `.codex/.ace-codex/sessions/<sid>/` with `"ok": true`.
+4. Wait for `Stop hook (completed)` — `learning_result.json` should appear under `${CODEX_HOME:-$HOME/.codex}/ace-codex/<project-key>/sessions/<sid>/` with `"ok": true`.
 
 If any of these fail, open an issue tagging the release and either roll back (`gh release delete v<version> --cleanup-tag`) or ship a patch immediately.
 

@@ -24,8 +24,8 @@ def test_review_script_reads_latest_session_state(tmp_path: Path):
     repo_root = tmp_path / "repo"
     repo_root.mkdir()
     _prepare_repo(repo_root)
-    older = repo_root / ".codex" / ".ace-codex" / "sessions" / "older"
-    latest = repo_root / ".codex" / ".ace-codex" / "sessions" / "latest"
+    older = runtime_state_dir(repo_root) / "sessions" / "older"
+    latest = runtime_state_dir(repo_root) / "sessions" / "latest"
     older.mkdir(parents=True)
     latest.mkdir(parents=True)
     (older / "review_result.json").write_text(json.dumps({"helpful_pct": 50}))
@@ -42,7 +42,7 @@ def test_review_script_reads_explicit_session_id(tmp_path: Path):
     repo_root = tmp_path / "repo"
     repo_root.mkdir()
     _prepare_repo(repo_root)
-    session_dir = repo_root / ".codex" / ".ace-codex" / "sessions" / "sess_1"
+    session_dir = runtime_state_dir(repo_root) / "sessions" / "sess_1"
     session_dir.mkdir(parents=True)
     (session_dir / "review_request.json").write_text(json.dumps({"prompt": "ACE_REVIEW"}))
 
