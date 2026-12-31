@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- **Breaking change to the runtime state layout (hence the step to 0.2.0 while pre-1.0):** state now lives under the Codex home, and old files in projects are left for the user to remove.
 - **Logs and state no longer live in the user's repository.** The hooks wrote session logs, tool traces and domain state to `<repo>/.codex/.ace-codex/` whenever that folder was writable, and a user repo does not ignore it, so it could end up in commits. State now always goes to the per-user folder `${CODEX_HOME:-~/.codex}/ace-codex/<project-folder-name>-<12 hex of SHA-1 of the resolved project path>/` (two projects never share one; `CODEX_HOME` overrides the base). Nothing in the project is deleted: old `.codex/.ace-codex/` folders are simply no longer read and can be removed by the user. `.codex/ace.json` (the project binding, configuration not a log) stays in the project.
 - The first hook run for a configured project prints a one-line notice (home shortened to `~`) saying where state goes now; a marker file in the per-user folder keeps it to once.
 - Hardening of the new state folder: the temp fallback is now `<tmp>/ace-codex-<uid>/` (created 0700, refused if a symlink, not ours, or group/other accessible); if no safe folder exists nothing is persisted. State files are written 0600 and never through a symlink. The three scripts run Python with `-I` and the trusted runtime path, so a file named `ace_codex.py` in a project is never imported. Test: `tests/test_state_safety.py`.
